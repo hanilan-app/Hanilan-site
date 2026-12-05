@@ -82,11 +82,11 @@ header>div:first-child{min-width:0}header .sm{white-space:nowrap;overflow:hidden
 <div id="v-prof" hidden>
 <div class="card body"><h3 style="margin-top:0">👤 Hesap</h3>
 <div id="lf"><input id="ln" maxlength="40" autocomplete="name" placeholder="Ad Soyad / İşletme"><div style="display:flex;gap:6px"><span id="l90" style="display:flex;align-items:center;flex:0 0 auto;margin:4px 0 10px;padding:0 12px;border:1px solid var(--bd);border-radius:12px;background:var(--inp);font-weight:700;font-size:.9rem">+90</span><input id="li" style="min-width:0" type="tel" inputmode="tel" autocomplete="tel" placeholder="5xx xxx xx xx"></div><p id="ltn" class="mu sm" style="margin:0 0 8px">Numarayla üye olursan şifreni not al, numara hesaplarında şifre sıfırlanmaz.</p><input id="lp" type="password" placeholder="Şifre (en az 6 karakter)"><label class="tcl"><input type="checkbox" id="tc"><span><span>Okudum ve kabul ediyorum:</span> <a href="#" onclick="showTerms();return false">Şartlar ve Gizlilik</a></span></label><div class="row"><button class="btn" onclick="login('in')">Giriş yap</button><button class="btn" style="background:#2563eb" onclick="login('up')">Üye ol</button></div><p style="text-align:center;margin:12px 0 0"><a onclick="forgot()" style="color:var(--pr);cursor:pointer;font-weight:600">Şifremi unuttum</a></p><p style="text-align:center;margin:10px 0 0"><a id="lmt" onclick="setLM(LM==='tel'?'mail':'tel')" style="color:var(--pr);cursor:pointer;font-weight:600">E-posta ile giriş</a></p></div>
-<div id="lo" hidden><p>Giriş yapıldı: <b id="lu"></b> <span class="vb">✔ Doğrulanmış satıcı</span></p><button class="btn out" onclick="logout()">Çıkış Yap</button></div></div>
+<div id="lo" hidden><p>Giriş yapıldı: <b id="lu"></b> <span class="vb">✔ Doğrulanmış satıcı</span></p><button class="btn out" id="pbtn" onclick="togPush()" style="margin-bottom:8px">🔔 Bildirimleri aç</button></div></div>
 <div class="card body" id="apc" hidden><h3 style="margin-top:0">🛡️ Yönetici: Şikayetler</h3><div id="ap"></div><h3 style="margin:16px 0 8px">🙈 Gizlenen ilanlar</h3><div id="ah"></div></div>
 <div class="card body"><h3 style="margin-top:0">📂 Hesabım</h3><div id="pm"></div><div id="mh"></div></div>
 <div class="card body"><h3 style="margin-top:0">⚙️ Profil</h3><label>Ad Soyad / İşletme</label><input id="pn"><label id="ptl">WhatsApp / Telefon</label><input id="pt"><p id="ptn" class="mu sm" hidden style="margin:0 0 8px">Üye olduğun numara WhatsApp numaran olarak kayıtlı, değiştirilemez.</p><button class="btn" onclick="S.u.name=$('pn').value.trim()||'Han Kullanıcı';S.u.phone=$('pt').value.trim();save();alert('Kaydedildi')">Kaydet</button></div>
-<button class="btn out" onclick="if(confirm('Tüm veriler silinsin mi?')){localStorage.removeItem(K);location.reload()}">Varsayılana Sıfırla</button>
+<button class="btn out" onclick="if(confirm('Tüm veriler silinsin mi?')){localStorage.removeItem(K);location.reload()}">Varsayılana Sıfırla</button> <p id="lo2" class="tl" hidden style="margin-top:18px"><a href="#" onclick="if(confirm('Hesaptan çıkış yapmak istiyor musun?'))logout();return false" style="color:var(--mu)">Çıkış Yap</a></p>
 </div>
 <p class="tl"><a href="#" onclick="showTerms();return false">Şartlar ve Gizlilik</a></p>
 </main>
@@ -249,7 +249,7 @@ function render(){
  $('pills').innerHTML=pill('Hepsi','✨','#10b981')+CATS.map(c=>pill(c.n,c.i,c.c)).join('');
  const C=CATS.find(c=>c.n===cat);$('subs').hidden=!(C&&C.s.length&&tab!=='lost');
  $('subs').innerHTML=C?['Tümü',...C.s,...(C.s.length&&!C.s.includes('Diğer')?['Diğer']:[])].map(s=>`<span class="chip ${sub===s?'on':''}" onclick="sub='${s}';render()">${s}</span>`).join(''):'';
- fxr();$('lf').hidden=!!S.u.in;$('lo').hidden=!S.u.in;$('lu').textContent=S.u.id;{const vb=document.querySelector('#lo .vb');if(vb)vb.style.display=(SES&&isTel(SES.email))?'none':''}
+ fxr();$('lf').hidden=!!S.u.in;$('lo').hidden=!S.u.in;$('lo2').hidden=!S.u.in;$('lu').textContent=S.u.id;{const vb=document.querySelector('#lo .vb');if(vb)vb.style.display=(SES&&isTel(SES.email))?'none':''}
  if(view==='prof'){$('pn').value=S.u.name;{const tl=!!(SES&&isTel(SES.email));if(tl)S.u.phone=fmtTel(telOf(SES.email));$('pt').value=S.u.phone;$('pt').readOnly=tl;$('pt').style.opacity=tl?'.75':'';$('ptn').hidden=!tl}$('pm').innerHTML=pmenu();$('apc').hidden=!S.adm;if(S.adm){admRep();admHid()}myHid()}
  {const nn=document.getElementById('n-prof');if(nn)nn.classList.toggle('alert',HID.some(x=>!(S.hs||[]).includes(x.id)))}$('c48').classList.toggle('on',F48);$('cu').classList.toggle('on',FU);
  rendCV();
@@ -317,7 +317,7 @@ const nrm=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.sl
 const fmtTel=d=>d.startsWith('90')&&d.length===12?'0'+d.slice(2,5)+' '+d.slice(5,8)+' '+d.slice(8,10)+' '+d.slice(10):'+'+d;
 function setLM(m){LM=m;const e=$('li'),t=m==='tel';e.type=t?'tel':'email';e.setAttribute('inputmode',t?'tel':'email');e.setAttribute('autocomplete',t?'tel':'email');e.value='';e.dataset.po=t?'5xx xxx xx xx':'E-posta adresi';e.setAttribute('placeholder',e.dataset.po);$('l90').style.display=t?'flex':'none';$('ltn').style.display=t?'':'none';$('lmt').textContent=t?'E-posta ile giriş':'Telefon numarasıyla giriş';trAll($('lf'))}
 async function login(m){let e=$('li').value.trim(),p=$('lp').value,d='';if(e&&!e.includes('@')){d=nrm(e);if(!d)return alert('Telefon numaranı doğru yaz. Örnek: 0555 123 45 67');e=TL+'+'+d+'@gmail.com'}if(!e||p.length<6)return alert(d||LM==='tel'?'Telefon numaranı ve en az 6 karakterli şifreni yaz.':'E-posta ve en az 6 karakterli şifre yaz.');if(m==='up'&&!$('tc').checked)return alert('Üye olmak için Şartlar ve Gizlilik metnini kabul etmelisin.');try{const bd={email:e,password:p};if(m==='up')bd.data={terms_accepted_at:new Date().toISOString(),...(d?{phone:d}:{})};const j=await api(m==='up'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{m:'POST',k:KEY,b:bd});if(!j.access_token)return alert(d?'Üyelik oluşmadı. Bu numara kayıtlı olabilir, Giriş yap\'a bas.':'Üyelik oluştu. E-postanı onayla, sonra giriş yap.');sess(j);S.u.in=1;S.u.id=d?fmtTel(d):e;if(m==='up'){const nm=$('ln').value.trim().slice(0,40);if(nm)S.u.name=nm}$('ln').value='';if(d&&(m==='up'||!S.u.phone||/0555 000/.test(S.u.phone)))S.u.phone=fmtTel(d);$('lp').value='';await loadL()}catch(x){const t=String(x&&x.message||'');alert(/already|registered|exists/i.test(t)?'Bu numara veya e-posta zaten kayıtlı. Giriş yap\'a bas.':d?'Giriş yapılamadı. Numara veya şifre hatalı olabilir.':'Giriş yapılamadı. E-posta veya şifre hatalı olabilir.')}}
-function logout(){SES=null;try{localStorage.removeItem('han_ses')}catch(e){}S.u.in=0;loadL()}
+function logout(){try{pushOut(SES)}catch(e){}SES=null;PRU='';try{localStorage.removeItem('han_ses')}catch(e){}S.u.in=0;loadL()}
 $('cf').innerHTML='<option value="Tümü">Tüm Şehirler (81 İl)</option>'+CITIES.map(c=>`<option>${c}</option>`).join('');
 $('mcity').innerHTML=CITIES.map(c=>`<option ${c==='İstanbul'?'selected':''}>${c}</option>`).join('');
 $('mc2').innerHTML=CATS.map(c=>`<option value="${c.n}">${c.i} ${c.n}</option>`).join('')+'<option value="Kayıp Eşya">🎒 Kayıp Eşya</option>';
@@ -424,6 +424,11 @@ Hesap|Hasap|Hesab|Hisob|Account|Аккаунт|Hesab|الحساب
 Gmail adresi veya 05XX XXX XX XX|Gmail salgysy ýa-da 05XX XXX XX XX|Navnîşana Gmail an 05XX XXX XX XX|Gmail manzili yoki 05XX XXX XX XX|Gmail address or 05XX XXX XX XX|Адрес Gmail или 05XX XXX XX XX|Adresa Gmail ya zi 05XX XXX XX XX|عنوان Gmail أو 05XX XXX XX XX
 Giriş yapıldı:|Girildi:|Têketin pêk hat:|Kirildi:|Signed in:|Вход выполнен:|Cêr biya:|تم تسجيل الدخول:
 Çıkış Yap|Çyk|Derkeve|Chiqish|Sign out|Выйти|Vıcıye|تسجيل الخروج
+🔔 Bildirimleri aç|🔔 Habarlary aç|🔔 Agahdariyan vekin|🔔 Bildirishnomalarni yoqish|🔔 Turn on notifications|🔔 Включить уведомления|🔔 Xeberan bıkerê|🔔 تفعيل الإشعارات
+🔕 Bildirimleri kapat|🔕 Habarlary ýap|🔕 Agahdariyan bigire|🔕 Bildirishnomalarni oʻchirish|🔕 Turn off notifications|🔕 Выключить уведомления|🔕 Xeberan bıgere|🔕 إيقاف الإشعارات
+Yeni mesaj gelince haber verelim mi?|Täze habar gelende habar bereliňmi?|Dema peyamek nû were agahdar bikin?|Yangi xabar kelganda xabar beraylikmi?|Notify you when a new message arrives?|Сообщать о новых сообщениях?|Mesajê newe bêro, xeber bıdê?|هل تريد إشعاراً عند وصول رسالة جديدة؟
+Bildirimi aç|Habary aç|Agahdariyê vekin|Bildirishnomani yoqish|Turn on|Включить|Xeberî bıkerê|تفعيل
+Sonra|Soň|Piştre|Keyinroq|Later|Позже|Dıma|لاحقاً
 Hesabım|Hasabym|Hesaba min|Hisobim|My account|Мой аккаунт|Hesabê mi|حسابي
 Profil|Profil|Profîl|Profil|Profile|Профиль|Profîl|الملف الشخصي
 Ad Soyad / İşletme|Ady familiýasy / Kärhana|Nav û paşnav / Karsazî|Ism familiya / Biznes|Name / Business|Имя / Компания|Name / Karsazi|الاسم / النشاط
@@ -558,4 +563,23 @@ async function hpoll(){
 setInterval(hpoll,20000);setTimeout(hpoll,3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)hpoll()});
 window.addEventListener('focus',hpoll);window.addEventListener('online',hpoll);
-</script><script>if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})</script></body></html>
+</script><script>
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
+const VAPID='BP0VTHdlmi9zp0_8Mdo-cwt776EC1AlmpOP7s2imo8jbYOlibZ0154LnSNg9C3diZVtO91DtDs66TKqMC4k8CUc';let PRU='';
+const u8=b=>{const r=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+async function pushSub(make){const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub&&make)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});return sub}
+async function pushReg(){const sub=await pushSub(true);if(!sub)return;const j=sub.toJSON();await ens();await api('/rest/v1/rpc/register_push',{m:'POST',b:{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}})}
+async function pushOut(k){if(!k||!pushOk())return;const sub=await pushSub(false);if(sub)await api('/rest/v1/rpc/unregister_push',{m:'POST',k:k.access_token,b:{p_endpoint:sub.endpoint}})}
+async function pushUp(){const b=$('pbtn');if(!b)return;let on=false;try{on=pushOk()&&Notification.permission==='granted'&&!!(await pushSub(false))}catch(e){}b.textContent=on?'🔕 Bildirimleri kapat':'🔔 Bildirimleri aç';try{trAll(b)}catch(e){}}
+async function enPush(){if(!SES)return alert('Önce giriş yap.');if(!pushOk())return alert('Bu tarayıcı bildirimleri desteklemiyor. Android\'de Chrome kullan; iPhone\'da siteyi ana ekrana ekle.');try{const p=await Notification.requestPermission();if(p!=='granted'){pushUp();return alert('Bildirim izni verilmedi. İzni tarayıcı ayarlarından açabilirsin.')}PRU=SES.uid;await pushReg();pushBan(0)}catch(e){alert('Bildirim açılamadı.')}pushUp()}
+async function offPush(){try{if(SES){await ens();await pushOut(SES)}const sub=await pushSub(false);if(sub)await sub.unsubscribe()}catch(e){}PRU='';pushUp()}
+async function togPush(){let on=false;try{on=pushOk()&&Notification.permission==='granted'&&!!(await pushSub(false))}catch(e){}on?offPush():enPush()}
+function pushBan(show){let d=document.getElementById('pban');if(!show){if(d)d.remove();return}if(d)return;d=document.createElement('div');d.id='pban';d.style.cssText='position:fixed;left:12px;right:12px;bottom:84px;max-width:616px;margin:auto;z-index:60;background:var(--card);border:1px solid var(--pr);border-radius:14px;padding:12px;box-shadow:0 6px 24px #0008';d.innerHTML='<div style="font-weight:700;margin-bottom:8px">🔔 Yeni mesaj gelince haber verelim mi?</div><div style="display:flex;gap:8px"><button class="btn" style="padding:10px" onclick="enPush()">Bildirimi aç</button><button class="btn out" style="padding:10px" onclick="pushLater()">Sonra</button></div>';document.body.appendChild(d);try{trAll(d)}catch(e){}}
+function pushLater(){try{localStorage.setItem('han_pn',String(Date.now()))}catch(e){}pushBan(0)}
+setInterval(()=>{if(!SES||!pushOk())return;const pm=Notification.permission;if(pm==='granted'){if(PRU!==SES.uid){PRU=SES.uid;pushReg().then(pushUp).catch(()=>{PRU=''})}}else if(pm==='default'){let t=0;try{t=+localStorage.getItem('han_pn')||0}catch(e){}if(Date.now()-t>3*864e5)pushBan(1)}},4000);
+function hashGo(){const h=(location.hash||'').replace('#','');if(h==='msg'||h==='prof'){go(h);history.replaceState(null,'',location.pathname)}}
+addEventListener('hashchange',hashGo);setTimeout(hashGo,800);
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&(e.data.go==='msg'||e.data.go==='prof'))go(e.data.go)});
+setTimeout(pushUp,1500);
+</script></body></html>
