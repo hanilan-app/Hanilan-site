@@ -86,7 +86,7 @@ header>div:first-child{min-width:0}header .sm{white-space:nowrap;overflow:hidden
 <div class="card body" id="apc" hidden><h3 style="margin-top:0">🛡️ Yönetici: Şikayetler</h3><div id="ap"></div><h3 style="margin:16px 0 8px">🙈 Gizlenen ilanlar</h3><div id="ah"></div></div>
 <div class="card body"><h3 style="margin-top:0">📂 Hesabım</h3><div id="pm"></div><div id="mh"></div></div>
 <div class="card body"><h3 style="margin-top:0">⚙️ Profil</h3><label>Ad Soyad / İşletme</label><input id="pn"><label id="ptl">WhatsApp / Telefon</label><input id="pt"><p id="ptn" class="mu sm" hidden style="margin:0 0 8px">Üye olduğun numara WhatsApp numaran olarak kayıtlı, değiştirilemez.</p><button class="btn" onclick="S.u.name=$('pn').value.trim()||'Han Kullanıcı';S.u.phone=$('pt').value.trim();save();alert('Kaydedildi')">Kaydet</button></div>
-<button class="btn out" onclick="if(confirm('Tüm veriler silinsin mi?')){localStorage.removeItem(K);location.reload()}">Varsayılana Sıfırla</button> <p id="lo2" class="tl" hidden style="margin-top:18px"><a href="#" onclick="if(confirm('Hesaptan çıkış yapmak istiyor musun?'))logout();return false" style="color:var(--mu)">Çıkış Yap</a></p>
+<button class="btn out" onclick="if(confirm('Tüm veriler silinsin mi?')){localStorage.removeItem(K);location.reload()}">Varsayılana Sıfırla</button> <p id="lo2" class="tl" hidden style="margin-top:18px"><a href="#" onclick="if(confirm('Hesaptan çıkış yapmak istiyor musun?'))logout();return false" style="color:var(--mu)">Çıkış Yap</a> &nbsp;·&nbsp; <a href="#" onclick="delAcc();return false" style="color:#e5484d">Hesabımı Sil</a></p>
 </div>
 <p class="tl"><a href="#" onclick="showTerms();return false">Şartlar ve Gizlilik</a></p>
 </main>
@@ -429,6 +429,7 @@ Giriş yapıldı:|Girildi:|Têketin pêk hat:|Kirildi:|Signed in:|Вход вы�
 Yeni mesaj gelince haber verelim mi?|Täze habar gelende habar bereliňmi?|Dema peyamek nû were agahdar bikin?|Yangi xabar kelganda xabar beraylikmi?|Notify you when a new message arrives?|Сообщать о новых сообщениях?|Mesajê newe bêro, xeber bıdê?|هل تريد إشعاراً عند وصول رسالة جديدة؟
 Bildirimi aç|Habary aç|Agahdariyê vekin|Bildirishnomani yoqish|Turn on|Включить|Xeberî bıkerê|تفعيل
 Sonra|Soň|Piştre|Keyinroq|Later|Позже|Dıma|لاحقاً
+Hesabımı Sil|Hasabymy poz|Hesabê min jê bibe|Hisobimni oʻchirish|Delete my account|Удалить мой аккаунт|Hesabê mı bıwesn|حذف حسابي
 Hesabım|Hasabym|Hesaba min|Hisobim|My account|Мой аккаунт|Hesabê mi|حسابي
 Profil|Profil|Profîl|Profil|Profile|Профиль|Profîl|الملف الشخصي
 Ad Soyad / İşletme|Ady familiýasy / Kärhana|Nav û paşnav / Karsazî|Ism familiya / Biznes|Name / Business|Имя / Компания|Name / Karsazi|الاسم / النشاط
@@ -575,6 +576,16 @@ async function pushUp(){const b=$('pbtn');if(!b)return;let on=false;try{on=pushO
 async function enPush(){if(!SES)return alert('Önce giriş yap.');if(!pushOk())return alert('Bu tarayıcı bildirimleri desteklemiyor. Android\'de Chrome kullan; iPhone\'da siteyi ana ekrana ekle.');try{const p=await Notification.requestPermission();if(p!=='granted'){pushUp();return alert('Bildirim izni verilmedi. İzni tarayıcı ayarlarından açabilirsin.')}PRU=SES.uid;await pushReg();pushBan(0)}catch(e){alert('Bildirim açılamadı.')}pushUp()}
 async function offPush(){try{if(SES){await ens();await pushOut(SES)}const sub=await pushSub(false);if(sub)await sub.unsubscribe()}catch(e){}PRU='';pushUp()}
 async function togPush(){let on=false;try{on=pushOk()&&Notification.permission==='granted'&&!!(await pushSub(false))}catch(e){}on?offPush():enPush()}
+async function delAcc(){if(!SES)return;
+if(!confirm('Hesabın, ilanların, fotoğrafların, mesajların ve favorilerin kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam edilsin mi?'))return;
+const t=prompt('Onaylamak için SİL yaz:');if(!t||t.trim().toLocaleUpperCase('tr')!=='SİL'){alert('Silme iptal edildi.');return}
+try{await ens();const k=SES.access_token,u=SES.uid;
+try{const L=await api('/rest/v1/listings?select=attrs&user_id=eq.'+u+'&limit=500');for(const r of L){for(const x of ((r.attrs&&r.attrs.vids)||[])){if(typeof x==='string'&&x.startsWith(VW+'/'))fetch(x,{method:'DELETE',headers:{Authorization:'Bearer '+k}}).catch(()=>{})}}}catch(e){}
+for(const b of ['listing-images','listing-videos']){try{const f=await api('/storage/v1/object/list/'+b,{m:'POST',b:{prefix:u+'/',limit:1000,offset:0}});const q=(f||[]).filter(x=>x&&x.name).map(x=>u+'/'+x.name);if(q.length)await api('/storage/v1/object/'+b,{m:'DELETE',b:{prefixes:q}})}catch(e){}}
+await api('/rest/v1/rpc/delete_my_account',{m:'POST',b:{}});
+try{const sb=await pushSub(false);if(sb)await sb.unsubscribe()}catch(e){}
+SES=null;logout();go('home');alert('Hesabın ve verilerin silindi. Hoşça kal!')}
+catch(e){alert(String(e.message).indexOf('yonetici')>-1?'Yönetici hesabı uygulamadan silinemez.':'Hesap silinemedi. Biraz sonra tekrar dene veya oguzhanbasimmyradow5@gmail.com adresine yaz.')}}
 function pushBan(show){let d=document.getElementById('pban');if(!show){if(d)d.remove();return}if(d)return;d=document.createElement('div');d.id='pban';d.style.cssText='position:fixed;left:12px;right:12px;bottom:84px;max-width:616px;margin:auto;z-index:60;background:var(--card);border:1px solid var(--pr);border-radius:14px;padding:12px;box-shadow:0 6px 24px #0008';d.innerHTML='<div style="font-weight:700;margin-bottom:8px">🔔 Yeni mesaj gelince haber verelim mi?</div><div style="display:flex;gap:8px"><button class="btn" style="padding:10px" onclick="enPush()">Bildirimi aç</button><button class="btn out" style="padding:10px" onclick="pushLater()">Sonra</button></div>';document.body.appendChild(d);try{trAll(d)}catch(e){}}
 function pushLater(){try{localStorage.setItem('han_pn',String(Date.now()))}catch(e){}pushBan(0)}
 setInterval(()=>{if(!SES||!pushOk())return;const pm=Notification.permission;if(pm==='granted'){if(PRU!==SES.uid){PRU=SES.uid;pushReg().then(pushUp).catch(()=>{PRU=''})}}else if(pm==='default'){let t=0;try{t=+localStorage.getItem('han_pn')||0}catch(e){}if(Date.now()-t>3*864e5)pushBan(1)}},4000);
