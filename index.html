@@ -22,6 +22,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--pr)}
 .scr{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
 .pill{border:1px solid var(--c);color:var(--c);background:transparent;border-radius:12px;padding:8px 13px;white-space:nowrap;font-weight:600;font-size:.82rem;cursor:pointer}
 .pill.on{background:var(--c);color:#fff}
+#pills:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow:visible}
+#pills .pill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:normal;text-align:center;padding:10px 4px;min-width:0;line-height:1.2;font-size:.76rem}
+#pills .pill i{font-style:normal;font-size:1.7rem}
+#pills .back{grid-column:1/-1;cursor:pointer;color:var(--pr);font-weight:700;font-size:.9rem;padding:4px 0}
 .chip{border:1px solid var(--bd);background:var(--inp);border-radius:9px;padding:6px 10px;white-space:nowrap;font-size:.78rem;font-weight:600;cursor:pointer}
 .chip.on{background:var(--pr);color:#fff;border-color:var(--pr)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:12px;overflow:hidden}
@@ -213,7 +217,7 @@ S.l.forEach(i=>{if(!i.at&&AT[i.id])i.at=AT[i.id]});
 let LF='Tümü',tab='all',cat='Hepsi',sub='Tümü',view='home',media=[],thumbs=[],vfiles=[],SO='n',GR=0,F48=0,FU=0,DT='i';
 const pr=i=>i.cat==='Kayıp Eşya'?(i.sub==='Bulundu'?'BULUNDU':i.sub==='Kayıp'?'KAYIP':'KAYIP / BULUNTU'):i.price>0?Number(i.price).toLocaleString('tr-TR')+' ₺'+(USD>0?' <small class="mu" style="font-weight:600;font-size:.7em">≈ $'+(i.price*USD>=10?Math.round(i.price*USD).toLocaleString('en-US'):(i.price*USD).toFixed(2))+'</small>':''):'Ücretsiz';
 const meta=n=>CATS.find(c=>c.n===n)||{i:'🎒',c:'#f59e0b'};
-const pill=(n,i,c)=>`<span class="pill ${cat===n?'on':''}" style="--c:${c}" onclick="cat='${n}';sub='Tümü';render()">${i} ${n==='Hepsi'?'Hepsi':n}</span>`;
+const pill=(n,i,c)=>`<span class="pill ${cat===n?'on':''}" style="--c:${c}" onclick="cat=cat==='${n}'?'Hepsi':'${n}';sub='Tümü';render()"><i>${i}</i><span>${n}</span></span>`;
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('Depolama dolu. Eski ilanları silin.')}render()}
 function tb(t){tab=t;cat='Hepsi';sub='Tümü';render()}
 function go(v){view=v;render();scrollTo(0,0);if(v==='msg')loadCV()}
@@ -250,7 +254,7 @@ function render(){
  ['home','fav','msg','prof','nt'].forEach(v=>{$('v-'+v).hidden=view!==v;const b=$('n-'+v);b&&b.classList.toggle('on',view===v)});
  ['all','mine','lost'].forEach(t=>$('t-'+t).classList.toggle('on',tab===t));
  $('demo').hidden=!S.l.some(i=>i.demo);$('lostbox').hidden=tab!=='lost';$('lostf').hidden=tab!=='lost';$('lostf').innerHTML=['Tümü','Kayıp','Bulundu'].map(x=>`<span class="chip ${LF===x?'on':''}" onclick="LF='${x}';render()">${x}</span>`).join('');$('pills').hidden=tab==='lost';
- $('pills').innerHTML=pill('Hepsi','✨','#10b981')+CATS.map(c=>pill(c.n,c.i,c.c)).join('');
+ $('pills').innerHTML=CATS.map(c=>pill(c.n,c.i,c.c)).join('')+(cat==='Hepsi'?'':`<span class="back" onclick="cat='Hepsi';sub='Tümü';render()">← Tüm ilanlar</span>`);
  const C=CATS.find(c=>c.n===cat);$('subs').hidden=!(C&&C.s.length&&tab!=='lost');
  $('subs').innerHTML=C?['Tümü',...C.s,...(C.s.length&&!C.s.includes('Diğer')?['Diğer']:[])].map(s=>`<span class="chip ${sub===s?'on':''}" onclick="sub='${s}';render()">${s}</span>`).join(''):'';
  fxr();$('lf').hidden=!!S.u.in;$('lo').hidden=!S.u.in;$('lo2').hidden=!S.u.in;$('lu').textContent=S.u.id;{const vb=document.querySelector('#lo .vb');if(vb)vb.style.display=(SES&&isTel(SES.email))?'none':''}
