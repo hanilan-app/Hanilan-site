@@ -9,6 +9,6 @@ const pr=String(d.tag||'').indexOf('price-')===0;
 const go=pr?'fav':(d.url||'').indexOf('prof')>-1?'prof':'msg';
 e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{
 if(!pr&&l.some(c=>c.visibilityState==='visible'&&c.focused))return;
-return self.registration.showNotification(d.title||'Han İlan',{body:d.body||'',icon:'/icon-192.png',badge:'/icon-192.png',tag:d.tag||'hanilan',renotify:true,data:{go}})}))});
+return self.registration.showNotification(d.title||'Han İlan',{body:d.body||'',icon:'/icon-192.png',badge:'/badge-96.png',tag:d.tag||'hanilan',renotify:true,data:{go}})}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const go=(e.notification.data&&e.notification.data.go)||'msg';
 e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if('focus' in c){c.postMessage({go});return c.focus()}}return clients.openWindow('/#'+go)}))});
