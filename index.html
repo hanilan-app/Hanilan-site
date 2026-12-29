@@ -77,7 +77,7 @@ header>div:first-child{min-width:0}header .sm{white-space:nowrap;overflow:hidden
 <div id="demo" class="warn"><span>⚠️ <b>Örnek ilanlar gösteriliyor.</b><br>İstediğin zaman tek tıkla silebilirsin.</span><button class="red" onclick="delDemo()">Örnek İlanları Sil</button></div>
 <div id="lostbox" class="warn" hidden><span>🎒 <b>Kayıp & Buluntu Eşya</b><br>Cüzdan, kimlik, telefon, evcil hayvan ilanları ücretsiz.</span><div style="display:flex;flex-direction:column;gap:6px"><button class="red" style="background:#d97706" onclick="openAdd('Kayıp Eşya','Kayıp')">+ Kayıp Bildir</button><button class="red" style="background:#059669" onclick="openAdd('Kayıp Eşya','Bulundu')">+ Buluntu Bildir</button></div></div>
 <div id="lostf" class="wrap" hidden style="margin:6px 0"></div>
-<div style="display:flex;gap:6px"><input id="q" style="min-width:0" placeholder="🔍 Ara: iPhone, ev, araba, usta..." oninput="sg();list()" onfocus="sg()" onblur="setTimeout(()=>$('sg').hidden=true,250)" onkeydown="if(event.key==='Enter')sq()"><button class="ib" style="margin:4px 0 10px" onclick="voice()" title="Sesli arama">🎤</button><button class="ib" style="margin:4px 0 10px" onclick="qr()" title="İlan no ile ara">🔢</button></div><div id="sg" class="sug" hidden></div>
+<div style="display:flex;gap:6px"><input id="q" style="min-width:0" placeholder="🔍 Ara: iPhone, iş, usta..." oninput="sg();list()" onfocus="sg()" onblur="setTimeout(()=>$('sg').hidden=true,250)" onkeydown="if(event.key==='Enter')sq()"><button class="ib" style="margin:4px 0 10px" onclick="voice()" title="Sesli arama">🎤</button><button class="ib" style="margin:4px 0 10px" onclick="qr()" title="İlan no ile ara">🔢</button></div><div id="sg" class="sug" hidden></div>
 <select id="cf" onchange="list()" style="margin:0 0 8px"></select><div class="bar"><button onclick="catSh()">☰ Kategori</button><button onclick="sortSh()">⇅ Sırala</button><button onclick="GR=!GR;list()">▦ Görünüm</button><button onclick="saveSearch()">🔔 Kaydet</button></div><div class="scr"><span class="chip" id="c48" onclick="F48=!F48;render()">🕑 Son 48 Saat</span><span class="chip" id="cu" onclick="FU=!FU;render()">⚡ Acil</span></div>
 <div class="scr" id="pills"></div><div class="scr" id="subs"></div><div class="scr" id="fx"></div><div id="V"></div><div id="L"></div><div id="R"></div>
 </div>
@@ -388,7 +388,7 @@ Kayıp|Ýitirilen|Winda|Yoʻqolgan|Lost|Потеряно|Vindiyaye|مفقود
 Bulundu|Tapyldy|Hat dîtin|Topildi|Found|Найдено|Peyda biyaye|تم العثور
 KAYIP|ÝITIRILEN|WINDA|YOʻQOLGAN|LOST|ПОТЕРЯНО|VİNDİYAYE|مفقود
 BULUNDU|TAPYLDY|HAT DÎTIN|TOPILDI|FOUND|НАЙДЕНО|PEYDA BIYAYE|تم العثور
-Ara: iPhone, ev, araba, usta...|Gözle: iPhone, jaý, awtoulag, ussa...|Lê bigere: iPhone, mal, erebe, usta...|Qidirish: iPhone, uy, mashina, usta...|Search: iPhone, home, car, pro...|Поиск: iPhone, дом, авто, мастер...|Bıcıye: iPhone, ban, erebe, usta...|ابحث: آيفون، منزل، سيارة، حرفي...
+Ara: iPhone, iş, usta...|Gözle: iPhone, iş, ussa...|Lê bigere: iPhone, kar, usta...|Qidirish: iPhone, ish, usta...|Search: iPhone, jobs, pro...|Поиск: iPhone, работа, мастер...|Bıcıye: iPhone, kar, usta...|ابحث: آيفون، عمل، حرفي...
 Tüm Şehirler (81 İl)|Ähli şäherler (81 welaýat)|Hemû bajar (81 parêz)|Barcha shaharlar (81 viloyat)|All cities (81 provinces)|Все города (81 провинция)|Pêro şaristan (81 vilayet)|كل المدن (81 ولاية)
 Kategori|Kategoriýa|Kategorî|Kategoriya|Category|Категория|Kategori|الفئة
 Sırala|Tertiple|Rêz bike|Saralash|Sort|Сортировка|Rêz bıke|ترتيب
